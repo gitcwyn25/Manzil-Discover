@@ -169,6 +169,15 @@ export function applyGlobalMiddleware(
     runWithCorrelation({ id, kind: 'http' }, next);
   });
 
+  // Manzil V3 domain consolidation: redirect legacy discover.manzilgroup.uz to unified customer app
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    const host = (req.headers['x-forwarded-host'] || req.headers['host'] || '').toString().toLowerCase();
+    if (host.includes('discover.manzilgroup.uz')) {
+      return res.redirect(307, 'https://app.manzilgroup.uz/discover');
+    }
+    next();
+  });
+
   // Trust first proxy (nginx/Docker) for correct req.ip
   if (isProduction || http.trustProxyRaw) {
     app.set('trust proxy', http.trustProxy);
